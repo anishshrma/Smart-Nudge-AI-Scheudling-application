@@ -1,168 +1,169 @@
 const axios = require("axios");
 
-// 🧠 PROMPT BUILDER (MULTI-CATEGORY)
 const buildPrompt = (text, category) => {
 
-    switch (category?.toLowerCase()) {
+    return `
+You are an intelligent AI scheduler.
 
-        case "placement":
-        case "internship":
-            return `
-Extract job/internship details from the email.
+Analyze the uploaded content.
 
-Important:
-- Company may be organization, firm
-- Deadline may be apply before, last date
-- Skills may be requirements, eligibility
+Generate:
 
-Return:
+Title
+Description
+Category
+Priority
 
-Company:
-Role:
-Apply Link:
-Skills:
-Rounds:
-Deadline:
+Generate a complete study or work schedule.
 
-Text:
-${text}
-`;
+Every step must contain:
 
-        case "assignment":
-            return `
-Extract assignment details.
+Date
+Start Time
+End Time
+Task
 
-Important:
-- Course may be subject, paper
-- Deadline may be due date, submission date
-- Instructions may be task, work
-
-Return:
+Format:
 
 Title:
-Course:
-Task Type:
-Deadline:
-Instructions:
-Submission Link:
-Faculty:
-
-Text:
-${text}
-`;
-
-        case "exam":
-            return `
-Extract exam/date sheet details.
-
-Return:
-
-Subject:
-Exam Date:
-Time:
-Syllabus:
-Instructions:
-
-Text:
-${text}
-`;
-
-        case "course":
-            return `
-Extract course details.
-
-Return:
-
-Course Name:
-Provider:
-Start Date:
-Duration:
-Link:
-
-Text:
-${text}
-`;
-
-        case "seminar":
-        case "event":
-            return `
-Extract event/seminar details.
-
-Return:
-
-Title:
-Date:
-Time:
-Location:
 Description:
-Registration Link:
+Category:
+Priority:
+
+Step1_Date:
+Step1_Start:
+Step1_End:
+Step1_Task:
+
+Step2_Date:
+Step2_Start:
+Step2_End:
+Step2_Task:
 
 Text:
 ${text}
 `;
-
-        case "project":
-            return `
-Extract project details.
-
-Return:
-
-Project Title:
-Description:
-Deadline:
-Team Size:
-Requirements:
-
-Text:
-${text}
-`;
-
-        default:
-            return `
-Extract important information.
-
-Return key useful fields.
-
-Text:
-${text}
-`;
-    }
 };
 
-// 🔥 MAIN FUNCTION
 exports.extractDetails = async (text, category) => {
+
     try {
+
         const prompt = buildPrompt(text, category);
 
         const response = await axios.post(
             process.env.T5_API_URL,
-            { inputs: prompt }
+            {
+                inputs: prompt
+            }
         );
 
-        const output = response.data[0]?.generated_text || "";
+        const output =
+            response.data[0]?.generated_text || "";
 
         return parseOutput(output);
 
     } catch (err) {
-        console.error("T5 ERROR:", err.message);
+
+        console.log("T5 ERROR:", err.message);
+
         return {};
     }
 };
 
-// 🧠 PARSER (GENERIC)
 const parseOutput = (text) => {
+
     const lines = text.split("\n");
 
     const data = {};
 
+    const steps = [];
+
     lines.forEach(line => {
+
         const parts = line.split(":");
+
         if (parts.length >= 2) {
-            const key = parts[0].trim().toLowerCase().replace(/ /g, "_");
-            const value = parts.slice(1).join(":").trim();
+
+            const key =
+                parts[0].trim();
+
+            const value =
+                parts.slice(1).join(":").trim();
+
             data[key] = value;
         }
     });
 
-    return data;
+    let stepIndex = 1;
+
+    while (data[`Step${stepIndex}_Task`]) {
+
+        const start =
+            data[`Step${stepIndex}_Start`] ||
+            "04:00 PM";
+
+        const end =
+            data[`Step${stepIndex}_End`] ||
+            "05:00 PM";
+
+        const startParts =
+            start.split(":");
+
+        const endParts =
+            end.split(":");
+
+        const startMinuteSplit =
+            startParts[1]?.split(" ") ||
+            ["00", "PM"];
+
+        const endMinuteSplit =
+            endParts[1]?.split(" ") ||
+            ["00", "PM"];
+
+        steps.push({
+
+            date:
+                data[`Step${stepIndex}_Date`] || "",
+
+            sh:
+                startParts[0] || "04",
+
+            sm:
+                startMinuteSplit[0] || "00",
+
+            sap:
+                startMinuteSplit[1] || "PM",
+
+            eh:
+                endParts[0] || "05",
+
+            em:
+                endMinuteSplit[0] || "00",
+
+            eap:
+                endMinuteSplit[1] || "PM",
+
+            work:
+                data[`Step${stepIndex}_Task`] || ""
+        });
+
+        stepIndex++;
+    }
+
+    return {
+        title:
+            data.Title || "",
+
+        description:
+            data.Description || "",
+
+        category:
+            data.Category || "Exam",
+
+        priority:
+            data.Priority || "Medium",
+
+        steps
+    };
 };

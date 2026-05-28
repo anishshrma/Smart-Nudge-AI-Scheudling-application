@@ -11,12 +11,15 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function Profile() {
+    const router = useRouter();
+    const { theme, toggleTheme, colors } = useTheme();
 
     const [user, setUser] = useState(null);
     const [editing, setEditing] = useState(false);
-    const [darkMode, setDarkMode] = useState(false);
     const [rating, setRating] = useState(0);
     const [image, setImage] = useState(null);
 
@@ -26,10 +29,7 @@ export default function Profile() {
 
     const load = async () => {
         const u = await AsyncStorage.getItem("user");
-        const dark = await AsyncStorage.getItem("darkMode");
-
         if (u) setUser(JSON.parse(u));
-        if (dark) setDarkMode(JSON.parse(dark));
     };
 
     // ===== IMAGE PICK =====
@@ -45,27 +45,16 @@ export default function Profile() {
         }
     };
 
-    // ===== DARK MODE =====
-    const toggleDark = async () => {
-        const val = !darkMode;
-        setDarkMode(val);
-        await AsyncStorage.setItem("darkMode", JSON.stringify(val));
-    };
-
     if (!user) {
-    return (
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#121212" }}>
-            <Text style={{ color: "#fff" }}>Loading...</Text>
-        </View>
-    );
-}
-
-    const bg = darkMode ? "#121212" : "#eef2ff";
-    const card = darkMode ? "#1e1e1e" : "#ffffff";
-    const text = darkMode ? "#fff" : "#000";
+        return (
+            <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: colors.background }}>
+                <Text style={{ color: colors.text }}>Loading...</Text>
+            </View>
+        );
+    }
 
     return (
-        <ScrollView style={{ backgroundColor: bg }}>
+        <ScrollView style={{ backgroundColor: colors.background }}>
 
             {/* PROFILE TOP */}
             <View style={styles.profileTop}>
@@ -84,10 +73,11 @@ export default function Profile() {
                     <TextInput
                         value={user.name}
                         onChangeText={(t) => setUser({ ...user, name: t })}
-                        style={styles.inputBig}
+                        placeholderTextColor={colors.mutedText}
+                        style={[styles.inputBig, { backgroundColor: colors.input, borderColor: colors.border, color: colors.text }]}
                     />
                 ) : (
-                    <Text style={[styles.name, { color: text }]}>
+                    <Text style={[styles.name, { color: colors.text }]}>
                         {user.name}
                     </Text>
                 )}
@@ -97,10 +87,11 @@ export default function Profile() {
                     <TextInput
                         value={user.email}
                         onChangeText={(t) => setUser({ ...user, email: t })}
-                        style={styles.inputSmall}
+                        placeholderTextColor={colors.mutedText}
+                        style={[styles.inputSmall, { backgroundColor: colors.input, borderColor: colors.border, color: colors.text }]}
                     />
                 ) : (
-                    <Text style={{ color: "#777" }}>{user.email}</Text>
+                    <Text style={{ color: colors.mutedText }}>{user.email}</Text>
                 )}
 
                 <TouchableOpacity onPress={() => setEditing(!editing)}>
@@ -112,16 +103,16 @@ export default function Profile() {
             </View>
 
             {/* PERSONAL INFO */}
-            <View style={[styles.card, { backgroundColor: card }]}>
-                <Text style={[styles.title, { color: text }]}>Personal Info</Text>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.title, { color: colors.text }]}>Personal Info</Text>
 
                 {renderField("Phone", "phone")}
                 {renderField("DOB", "dob")}
             </View>
 
             {/* ACADEMIC INFO */}
-            <View style={[styles.card, { backgroundColor: card }]}>
-                <Text style={[styles.title, { color: text }]}>Academic Info</Text>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.title, { color: colors.text }]}>Academic Info</Text>
 
                 {renderField("College", "college")}
                 {renderField("Roll No", "rollNo")}
@@ -130,48 +121,53 @@ export default function Profile() {
             </View>
 
             {/* SETTINGS */}
-            <View style={[styles.card, { backgroundColor: card }]}>
-                <Text style={[styles.title, { color: text }]}>Settings</Text>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
 
                 <View style={styles.row}>
-                    <Text style={{ color: text }}>Dark Mode</Text>
-                    <Switch value={darkMode} onValueChange={toggleDark} />
+                    <Text style={{ color: colors.text }}>Dark Mode</Text>
+                    <Switch
+                        value={theme === "dark"}
+                        onValueChange={toggleTheme}
+                        trackColor={{ false: "#232530", true: "#3A86F0" }}
+                        thumbColor="#ffffff"
+                    />
                 </View>
             </View>
 
             {/* ABOUT */}
-            <View style={[styles.card, { backgroundColor: card }]}>
-                <Text style={[styles.title, { color: text }]}>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.title, { color: colors.text }]}>
                     About SmartNudge
                 </Text>
 
-                <Text style={[styles.aboutIntro, { color: text }]}>
+                <Text style={[styles.aboutIntro, { color: colors.mutedText }]}>
                     SmartNudge is your AI-powered academic assistant designed to help
                     you stay productive, organized, and stress-free.
                 </Text>
 
                 <View style={{ marginTop: 10 }}>
-                    <Text style={[styles.point, { color: text }]}>
+                    <Text style={[styles.point, { color: colors.text }]}>
                         📌 Smart task scheduling & prioritization
                     </Text>
-                    <Text style={[styles.point, { color: text }]}>
+                    <Text style={[styles.point, { color: colors.text }]}>
                         ⚠️ AI-based risk alerts for deadlines
                     </Text>
-                    <Text style={[styles.point, { color: text }]}>
+                    <Text style={[styles.point, { color: colors.text }]}>
                         📊 Productivity tracking & insights
                     </Text>
-                    <Text style={[styles.point, { color: text }]}>
+                    <Text style={[styles.point, { color: colors.text }]}>
                         🤖 Intelligent assistant for planning
                     </Text>
-                    <Text style={[styles.point, { color: text }]}>
+                    <Text style={[styles.point, { color: colors.text }]}>
                         🎯 Helps reduce stress & improve performance
                     </Text>
                 </View>
             </View>
 
             {/* ⭐ RATING */}
-            <View style={[styles.card, { backgroundColor: card }]}>
-                <Text style={[styles.title, { color: text }]}>Rate This App</Text>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.title, { color: colors.text }]}>Rate This App</Text>
 
                 <View style={{ flexDirection: "row" }}>
                     {[1, 2, 3, 4, 5].map((i) => (
@@ -188,6 +184,27 @@ export default function Profile() {
                 </View>
             </View>
 
+            {/* 🚪 LOG OUT */}
+            <TouchableOpacity 
+                onPress={async () => {
+                    try {
+                        await AsyncStorage.removeItem("token");
+                        await AsyncStorage.removeItem("user");
+                        if (typeof window !== "undefined") {
+                            localStorage.removeItem("token");
+                            localStorage.removeItem("user");
+                        }
+                        router.replace("/auth/login");
+                    } catch (error) {
+                        console.log("LOGOUT ERROR:", error);
+                    }
+                }}
+                style={styles.logoutBtn}
+                activeOpacity={0.8}
+            >
+                <Text style={styles.logoutText}>Log Out 🚪</Text>
+            </TouchableOpacity>
+
         </ScrollView>
     );
 
@@ -195,16 +212,17 @@ export default function Profile() {
     function renderField(label, key) {
         return (
             <View style={styles.field}>
-                <Text style={{ color: "#888" }}>{label}</Text>
+                <Text style={{ color: colors.mutedText }}>{label}</Text>
 
                 {editing ? (
                     <TextInput
                         value={user[key]}
                         onChangeText={(t) => setUser({ ...user, [key]: t })}
-                        style={styles.input}
+                        placeholderTextColor={colors.mutedText}
+                        style={[styles.input, { backgroundColor: colors.input, borderColor: colors.border, color: colors.text }]}
                     />
                 ) : (
-                    <Text style={{ color: text }}>{user[key]}</Text>
+                    <Text style={{ color: colors.text }}>{user[key] || "Not provided"}</Text>
                 )}
             </View>
         );
@@ -231,7 +249,7 @@ const styles = StyleSheet.create({
     },
 
     editBtn: {
-        color: "#4a6cf7",
+        color: "#3A86F0",
         marginTop: 10
     },
 
@@ -239,7 +257,8 @@ const styles = StyleSheet.create({
         marginHorizontal: 15,
         marginBottom: 15,
         padding: 15,
-        borderRadius: 12
+        borderRadius: 12,
+        borderWidth: 1
     },
 
     title: {
@@ -289,6 +308,24 @@ const styles = StyleSheet.create({
     point: {
         fontSize: 14,
         marginBottom: 6
+    },
+
+    logoutBtn: {
+        marginHorizontal: 15,
+        marginBottom: 35,
+        padding: 15,
+        borderRadius: 12,
+        backgroundColor: "#E53E3E",
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 1,
+        borderColor: "#FC8181"
+    },
+
+    logoutText: {
+        color: "#ffffff",
+        fontSize: 16,
+        fontWeight: "bold"
     }
 
 });
