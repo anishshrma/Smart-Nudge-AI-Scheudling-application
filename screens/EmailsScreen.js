@@ -204,8 +204,8 @@ import {
 
 import EmailCard from "../components/EmailCard";
 import EmailDetailModal from "../components/EmailDetailModal";
-import API from "../services/api";
 import { useTheme } from "../context/ThemeContext";
+import API from "../services/api";
 
 const MOCK_EMAILS = [
     {
@@ -465,7 +465,7 @@ export default function EmailsScreen() {
                     "❌ Fetch new error:",
                     err.message
                 );
-                
+
                 // Fallback gracefully
                 setEmails(MOCK_EMAILS);
                 showMessage(

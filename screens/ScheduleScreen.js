@@ -202,10 +202,22 @@ export default function ScheduleScreen() {
             setLoading(true);
             const formData = new FormData();
             if (uploadedDoc) {
-                formData.append("document", { uri: uploadedDoc.uri, type: uploadedDoc.mimeType || "application/pdf", name: uploadedDoc.name });
+                if (Platform.OS === "web") {
+                    const response = await fetch(uploadedDoc.uri);
+                    const blob = await response.blob();
+                    formData.append("document", blob, uploadedDoc.name || "document.pdf");
+                } else {
+                    formData.append("document", { uri: uploadedDoc.uri, type: uploadedDoc.mimeType || "application/pdf", name: uploadedDoc.name });
+                }
             }
             if (uploadedImage) {
-                formData.append("image", { uri: uploadedImage.uri, type: "image/jpeg", name: "schedule.jpg" });
+                if (Platform.OS === "web") {
+                    const response = await fetch(uploadedImage.uri);
+                    const blob = await response.blob();
+                    formData.append("image", blob, "schedule.jpg");
+                } else {
+                    formData.append("image", { uri: uploadedImage.uri, type: "image/jpeg", name: "schedule.jpg" });
+                }
             }
             formData.append("event", event);
             formData.append("notes", customNotes);
@@ -434,6 +446,14 @@ export default function ScheduleScreen() {
                                     <TextInput style={[styles.ampm, { backgroundColor: colors.background, borderColor: colors.border, color: colors.text }]} value={step.eap} onChangeText={(text) => updateStep(index, "eap", text)} />
                                 </View>
                                 <TextInput placeholder="Work to do" placeholderTextColor={colors.mutedText} style={[styles.inputStep, { backgroundColor: colors.background, borderColor: colors.border, color: colors.text }]} value={step.work} onChangeText={(text) => updateStep(index, "work", text)} />
+                                {step.questions && step.questions.length > 0 && (
+                                    <View style={{ marginTop: 8, padding: 12, backgroundColor: colors.background, borderRadius: 10, borderWidth: 1, borderColor: colors.border, marginBottom: 8 }}>
+                                        <Text style={{ fontWeight: "bold", fontSize: 13, color: colors.text, marginBottom: 6 }}>🎯 Target Study Questions:</Text>
+                                        {step.questions.map((q, qIdx) => (
+                                            <Text key={qIdx} style={{ fontSize: 12, color: colors.mutedText, marginTop: 4, lineHeight: 16 }}>• {q}</Text>
+                                        ))}
+                                    </View>
+                                )}
                                 <TouchableOpacity onPress={() => removeStep(index)}>
                                     <Text style={{ color: "#FF4B4B", marginTop: 5 }}>Remove Step</Text>
                                 </TouchableOpacity>
