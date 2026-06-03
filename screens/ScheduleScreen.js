@@ -170,7 +170,11 @@ export default function ScheduleScreen() {
                 showMessage("Permission Denied", "Gallery permission required");
                 return;
             }
-            const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 1 });
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                allowsEditing: true,
+                quality: 1
+            });
             if (!result.canceled) {
                 setUploadedImage(result.assets[0]);
                 showMessage("Success", "Image selected successfully");
@@ -338,7 +342,6 @@ export default function ScheduleScreen() {
                         <TouchableOpacity style={[styles.upload, { backgroundColor: colors.input, borderColor: colors.border }]} onPress={pickImage}>
                             <Text style={{ color: colors.text }}>🖼 Upload Image</Text>
                         </TouchableOpacity>
-                        <TextInput placeholder="Any Event / Function" placeholderTextColor={colors.mutedText} style={[styles.input, { backgroundColor: colors.input, borderColor: colors.border, color: colors.text }]} value={event} onChangeText={setEvent} />
                         <TextInput 
                             placeholder="Specific Needs / Custom Notes (e.g. Study only Unit 1 and 2, exam on May 30)" 
                             placeholderTextColor={colors.mutedText} 
@@ -428,8 +431,6 @@ export default function ScheduleScreen() {
                                 </TouchableOpacity>
                             ))}
                         </View>
-
-                        <TextInput placeholder="Event / Function" placeholderTextColor={colors.mutedText} style={[styles.input, { backgroundColor: colors.input, borderColor: colors.border, color: colors.text }]} value={event} onChangeText={setEvent} />
 
                         <Text style={[styles.label, { color: colors.text }]}>Task Breakdown</Text>
                         {steps.map((step, index) => (
