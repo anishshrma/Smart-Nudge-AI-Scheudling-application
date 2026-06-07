@@ -223,7 +223,7 @@ export default function About() {
 
                 {/* FOOTER */}
                 <Text style={[styles.footer, { color: colors.mutedText }]}>
-                    Developed by Shivam Sharma 🚀
+                    Developed by Anish Sharma 🚀
                 </Text>
 
             </ScrollView>
